@@ -1,5 +1,6 @@
 #include <gtk/gtk.h>
 #include <curl/curl.h>
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <ctime>
@@ -13,6 +14,10 @@
 #include "sys_telemetry.hpp"
 
 namespace {
+
+struct AppState;
+using DirectivePair = DirectivePair;
+using ThemePair = ThemePair;
 
 struct AppState {
   GtkWidget* window = nullptr;
@@ -261,22 +266,22 @@ static void rebuild_directives(AppState* st) {
     gtk_check_button_set_active(GTK_CHECK_BUTTON(chk), st->directives[i].second);
     gtk_widget_set_hexpand(chk, TRUE);
     g_signal_connect(chk, "toggled", G_CALLBACK(+[](GtkCheckButton* b, gpointer ud) {
-      auto* pair = static_cast<std::pair<AppState*, size_t>*>(ud);
+      auto* pair = static_cast<DirectivePair*>(ud);
       pair->first->directives[pair->second].second = gtk_check_button_get_active(b);
       save_state(pair->first);
-    }), new std::pair<AppState*, size_t>(st, i));
+    }), new DirectivePair(st, i));
 
     GtkWidget* del = gtk_button_new_with_label("X");
     gtk_widget_add_css_class(del, "hud-btn");
     g_signal_connect(del, "clicked", G_CALLBACK(+[](GtkButton*, gpointer ud) {
-      auto* pair = static_cast<std::pair<AppState*, size_t>*>(ud);
+      auto* pair = static_cast<DirectivePair*>(ud);
       auto* s = pair->first;
       if (pair->second < s->directives.size()) {
         s->directives.erase(s->directives.begin() + static_cast<long>(pair->second));
         save_state(s);
         rebuild_directives(s);
       }
-    }), new std::pair<AppState*, size_t>(st, i));
+    }), new DirectivePair(st, i));
 
     gtk_box_append(GTK_BOX(row), chk);
     gtk_box_append(GTK_BOX(row), del);
@@ -350,7 +355,7 @@ static gboolean on_telemetry_tick(gpointer user_data) {
       st->timer_running = false;
       gtk_button_set_label(GTK_BUTTON(st->timer_btn), "START");
       append_log(st->event_log_view, "FOCUS SPRINT COMPLETE");
-      std::system("notify-send 'SEELE HUD' 'Focus sprint complete!' >/dev/null 2>&1 &");
+      g_spawn_command_line_async("notify-send 'SEELE HUD' 'Focus sprint complete!'", nullptr);
     }
   }
   char tbuf[16];
@@ -503,9 +508,9 @@ static void on_activate(GtkApplication* app, gpointer user_data) {
     GtkWidget* b = gtk_button_new_with_label(lbl);
     gtk_widget_add_css_class(b, "hud-btn");
     g_signal_connect(b, "clicked", G_CALLBACK(+[](GtkButton*, gpointer ud) {
-      auto* pair = static_cast<std::pair<AppState*, std::string>*>(ud);
+      auto* pair = static_cast<ThemePair*>(ud);
       apply_theme(pair->first, pair->second);
-    }), new std::pair<AppState*, std::string>(st, cls));
+    }), new ThemePair(st, cls));
     gtk_box_append(GTK_BOX(topbar), b);
   };
   add_theme_btn("RED", "theme-red");
@@ -591,13 +596,12 @@ static void on_activate(GtkApplication* app, gpointer user_data) {
     std::string txt = gtk_editable_get_text(GTK_EDITABLE(e));
     if (txt.empty()) return;
     if (txt[0] == '!') {
-      std::string cmd = txt.substr(1) + " >/dev/null 2>&1 &";
-      std::system(cmd.c_str());
+      g_spawn_command_line_async(txt.substr(1).c_str(), nullptr);
       append_log(s->event_log_view, "SPAWNED: " + txt.substr(1));
     } else {
       std::string url = (txt.rfind("http", 0) == 0) ? txt : ("https://www.google.com/search?q=" + txt);
-      std::string cmd = "xdg-open '" + url + "' >/dev/null 2>&1 &";
-      std::system(cmd.c_str());
+      std::string cmd = "xdg-open '" + url + "'";
+      g_spawn_command_line_async(cmd.c_str(), nullptr);
       append_log(s->event_log_view, "OPENED: " + url);
     }
     gtk_editable_set_text(GTK_EDITABLE(e), "");
@@ -726,7 +730,8 @@ static void on_activate(GtkApplication* app, gpointer user_data) {
   gtk_text_buffer_set_text(sbuf, st->notes[0].c_str(), -1);
   g_signal_connect(sbuf, "changed", G_CALLBACK(+[](GtkTextBuffer* b, gpointer ud) {
     auto* s = static_cast<AppState*>(ud);
-    GtkTextIter a, z;
+    GtkTextIter a;
+    GtkTextIter z;
     gtk_text_buffer_get_bounds(b, &a, &z);
     char* t = gtk_text_buffer_get_text(b, &a, &z, FALSE);
     s->notes[s->active_note_slot] = t;
