@@ -16,8 +16,8 @@
 namespace {
 
 struct AppState;
-using DirectivePair = DirectivePair;
-using ThemePair = ThemePair;
+using DirectivePair = std::pair<AppState*, size_t>;
+using ThemePair = std::pair<AppState*, std::string>;
 
 struct AppState {
   GtkWidget* window = nullptr;
