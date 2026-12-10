@@ -1,0 +1,115 @@
+/* SEELE // GTK4 TACTICAL HUD STYLESHEET */
+window.seele-window {
+  background-color: #030102;
+  color: #f3e4e4;
+  font-family: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", monospace;
+  font-size: 11px;
+}
+
+/* Theme variants toggled via CSS classes on root box */
+.theme-red  { --accent: #ff1e2d; }
+.theme-amb  { --accent: #ffb000; }
+.theme-cya  { --accent: #00e5ff; }
+.theme-emr  { --accent: #10ff88; }
+
+.hud-topbar {
+  background-color: #090204;
+  border-bottom: 1px solid alpha(#ff1e2d, 0.45);
+  padding: 4px 8px;
+}
+
+.hud-panel {
+  background-color: #090204;
+  border: 1px solid alpha(#ff1e2d, 0.35);
+  padding: 0px;
+}
+
+.hud-header {
+  background-color: #140407;
+  border-bottom: 1px solid alpha(#ff1e2d, 0.35);
+  padding: 3px 6px;
+  font-weight: bold;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #ff1e2d;
+}
+
+.theme-amb .hud-header { color: #ffb000; border-bottom-color: alpha(#ffb000, 0.35); background-color: #140f04; }
+.theme-cya .hud-header { color: #00e5ff; border-bottom-color: alpha(#00e5ff, 0.35); background-color: #041214; }
+.theme-emr .hud-header { color: #10ff88; border-bottom-color: alpha(#10ff88, 0.35); background-color: #04140c; }
+
+.theme-amb .hud-panel { border-color: alpha(#ffb000, 0.35); }
+.theme-cya .hud-panel { border-color: alpha(#00e5ff, 0.35); }
+.theme-emr .hud-panel { border-color: alpha(#10ff88, 0.35); }
+
+.hud-badge {
+  background-color: #120407;
+  border: 1px solid alpha(#ff1e2d, 0.4);
+  padding: 2px 6px;
+  font-size: 10px;
+  color: #f3e4e4;
+}
+
+.hud-btn {
+  background-color: #140407;
+  border: 1px solid alpha(#ff1e2d, 0.45);
+  color: #f3e4e4;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 0px;
+  min-height: 18px;
+  min-width: 18px;
+}
+
+.hud-btn:hover {
+  border-color: #ff1e2d;
+  background-color: alpha(#ff1e2d, 0.2);
+}
+
+.hud-btn.active {
+  background-color: #ff1e2d;
+  color: #030102;
+  font-weight: bold;
+}
+
+.hud-entry {
+  background-color: #050102;
+  border: 1px solid alpha(#ff1e2d, 0.4);
+  color: #f3e4e4;
+  padding: 3px 6px;
+  border-radius: 0px;
+  min-height: 22px;
+}
+
+.hud-textview, textview.hud-textview text {
+  background-color: #040102;
+  color: #f3e4e4;
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 10.5px;
+}
+
+progressbar.hud-bar trough {
+  background-color: #050102;
+  border: 1px solid alpha(#ff1e2d, 0.35);
+  min-height: 6px;
+  border-radius: 0px;
+}
+
+progressbar.hud-bar progress {
+  background-color: #ff1e2d;
+  min-height: 6px;
+  border-radius: 0px;
+}
+
+.text-ok { color: #22ff88; }
+.text-warn { color: #ffb000; }
+.text-accent { color: #ff1e2d; }
+.text-muted { color: #9c7a7e; }
+
+.theme-amb .text-accent { color: #ffb000; }
+.theme-cya .text-accent { color: #00e5ff; }
+.theme-emr .text-accent { color: #10ff88; }
+
+.theme-amb progressbar.hud-bar progress { background-color: #ffb000; }
+.theme-cya progressbar.hud-bar progress { background-color: #00e5ff; }
+.theme-emr progressbar.hud-bar progress { background-color: #10ff88; }
